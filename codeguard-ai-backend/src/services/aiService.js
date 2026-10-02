@@ -124,7 +124,7 @@ ${code}
 `;
 
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       messages: [
         {
           role: "user",
@@ -155,10 +155,7 @@ ${code}
       cleanCode: normalizeIssues(parsed.cleanCode),
       summary: typeof parsed.summary === "string" ? parsed.summary : "",
       refactoredCode:
-    typeof parsed.refactoredCode === "string"
-      ? parsed.refactoredCode
-      : "",
-      
+        typeof parsed.refactoredCode === "string" ? parsed.refactoredCode : "",
     };
 
     // Hybrid scoring (AI + rules)
