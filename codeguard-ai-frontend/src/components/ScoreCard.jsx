@@ -1,14 +1,19 @@
 import { CircularProgressbar } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 
-const ScoreCard = ({ score }) => {
-  const getColor = () => {
-    if (score <= 3) return "text-red-500";
-    if (score <= 6) return "text-yellow-500";
-    if (score <= 8) return "text-blue-500";
+const getScoreColor = (score) => {
+  if (score <= 3) return "#ef4444"; // red-500
+  if (score <= 6) return "#eab308"; // yellow-500
+  if (score <= 8) return "#3b82f6"; // blue-500
 
-    return "text-green-500";
-  };
+  return "#22c55e"; // green-500
+};
+
+const ScoreCard = ({ score }) => {
+  const numericScore = Number.isFinite(Number(score))
+    ? Math.max(0, Math.min(10, Number(score)))
+    : 0;
+  const color = getScoreColor(numericScore);
 
   return (
     <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6">
@@ -16,14 +21,14 @@ const ScoreCard = ({ score }) => {
 
       <div className="w-32 h-32 mx-auto">
         <CircularProgressbar
-          value={score * 10}
-          text={`${score}/10`}
+          value={numericScore * 10}
+          text={`${numericScore}/10`}
           styles={{
             path: {
-              stroke: getColor(),
+              stroke: color,
             },
             text: {
-              fill: getColor(),
+              fill: color,
               fontSize: "16px",
               fontWeight: "bold",
             },
