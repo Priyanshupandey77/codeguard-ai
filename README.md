@@ -201,6 +201,7 @@ PORT=5000
 MONGO_URI=your_mongodb_uri
 JWT_SECRET=your_jwt_secret
 GROQ_API_KEY=your_groq_api_key
+GITHUB_TOKEN=your_github_token_optional
 ```
 
 Run backend:

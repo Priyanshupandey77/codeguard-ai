@@ -1,17 +1,23 @@
 import axios from "axios";
 
-const githubConfig = {
-  headers: {
-    Authorization: `token ${process.env.GITHUB_TOKEN}`,
+const getGithubConfig = () => {
+  const headers = {
     Accept: "application/vnd.github+json",
-  },
+  };
+
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (token) {
+    headers.Authorization = `token ${token}`;
+  }
+
+  return { headers };
 };
 
 export const getUserRepos = async (username) => {
   try {
     const response = await axios.get(
       `https://api.github.com/users/${username}/repos`,
-      githubConfig,
+      getGithubConfig(),
     );
 
     return response.data;
@@ -23,13 +29,12 @@ export const getUserRepos = async (username) => {
 };
 
 export const getRepoFiles = async (owner, repo, path = "") => {
-  console.log("Token available:", !!process.env.GITHUB_TOKEN);
   try {
     const url = path
       ? `https://api.github.com/repos/${owner}/${repo}/contents/${path}`
       : `https://api.github.com/repos/${owner}/${repo}/contents`;
 
-    const response = await axios.get(url, githubConfig);
+    const response = await axios.get(url, getGithubConfig());
 
     return Array.isArray(response.data) ? response.data : [];
   } catch (err) {
@@ -44,7 +49,7 @@ export const getRepoFiles = async (owner, repo, path = "") => {
 export const getFileContent = async (owner, repo, path) => {
   const response = await axios.get(
     `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
-    githubConfig,
+    getGithubConfig(),
   );
   if (Array.isArray(response.data)) {
     return {

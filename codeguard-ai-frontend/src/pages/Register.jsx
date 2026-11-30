@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import api from "../services/api";
 
 const Register = () => {
   const navigate = useNavigate();
+  const { setUser } = useContext(AuthContext);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -31,7 +33,9 @@ const Register = () => {
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      window.location.href = "/";
+      setUser(res.data.user);
+
+      navigate("/");
     } catch (error) {
       console.log(error);
       alert("Registration failed");
@@ -73,7 +77,13 @@ const Register = () => {
             onChange={handleChange}
           />
 
-          <button>{loading ? "Creating..." : "Create Account"}</button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 py-3 rounded-lg font-semibold transition"
+          >
+            {loading ? "Creating..." : "Create Account"}
+          </button>
         </form>
 
         <p className="text-zinc-400 text-center mt-6">

@@ -63,6 +63,7 @@ const Dashboard = () => {
       const result = await reviewCode(code);
 
       setReview(result.review.result);
+      await loadStats();
     } catch (error) {
       console.log(error);
     } finally {
