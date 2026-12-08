@@ -13,10 +13,40 @@ const getGithubConfig = () => {
   return { headers };
 };
 
+const encodeSegment = (value, label) => {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  if (
+    !trimmed ||
+    trimmed === "." ||
+    trimmed === ".." ||
+    /[\\/]/.test(trimmed)
+  ) {
+    throw new Error(`Invalid GitHub ${label}`);
+  }
+  return encodeURIComponent(trimmed);
+};
+
+const encodeRepoPath = (repoPath) => {
+  if (typeof repoPath !== "string" || !repoPath.trim()) {
+    return "";
+  }
+  const segments = repoPath
+    .split("/")
+    .map((segment) => segment.trim())
+    .filter(Boolean);
+
+  if (segments.some((segment) => segment === "." || segment === "..")) {
+    throw new Error("Invalid repository file path");
+  }
+
+  return segments.map(encodeURIComponent).join("/");
+};
+
 export const getUserRepos = async (username) => {
   try {
+    const safeUsername = encodeSegment(username, "username");
     const response = await axios.get(
-      `https://api.github.com/users/${username}/repos`,
+      `https://api.github.com/users/${safeUsername}/repos`,
       getGithubConfig(),
     );
 
@@ -30,9 +60,12 @@ export const getUserRepos = async (username) => {
 
 export const getRepoFiles = async (owner, repo, path = "") => {
   try {
-    const url = path
-      ? `https://api.github.com/repos/${owner}/${repo}/contents/${path}`
-      : `https://api.github.com/repos/${owner}/${repo}/contents`;
+    const safeOwner = encodeSegment(owner, "owner");
+    const safeRepo = encodeSegment(repo, "repository");
+    const safePath = encodeRepoPath(path);
+    const url = safePath
+      ? `https://api.github.com/repos/${safeOwner}/${safeRepo}/contents/${safePath}`
+      : `https://api.github.com/repos/${safeOwner}/${safeRepo}/contents`;
 
     const response = await axios.get(url, getGithubConfig());
 
@@ -47,8 +80,16 @@ export const getRepoFiles = async (owner, repo, path = "") => {
 };
 
 export const getFileContent = async (owner, repo, path) => {
+  const safeOwner = encodeSegment(owner, "owner");
+  const safeRepo = encodeSegment(repo, "repository");
+  const safePath = encodeRepoPath(path);
+
+  if (!safePath) {
+    throw new Error("File path is required");
+  }
+
   const response = await axios.get(
-    `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+    `https://api.github.com/repos/${safeOwner}/${safeRepo}/contents/${safePath}`,
     getGithubConfig(),
   );
   if (Array.isArray(response.data)) {
@@ -58,9 +99,10 @@ export const getFileContent = async (owner, repo, path) => {
     };
   }
 
-  const content = Buffer.from(response.data.content, "base64").toString(
-    "utf-8",
-  );
+  const encodedContent = response.data?.content || "";
+  const content = encodedContent
+    ? Buffer.from(encodedContent, "base64").toString("utf-8")
+    : "";
 
   return {
     type: "file",

@@ -137,8 +137,6 @@ ${code}
 
     const text = completion.choices[0].message.content;
 
-    console.log("RAW AI RESPONSE:", text);
-
     let parsed;
 
     try {
