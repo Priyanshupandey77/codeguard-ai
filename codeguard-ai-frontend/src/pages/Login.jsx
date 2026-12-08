@@ -9,13 +9,14 @@ const Login = () => {
   const { setUser } = useContext(AuthContext);
 
   const [loading, setLoading] = useState(false);
-
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
   const handleChange = (e) => {
+    if (error) setError("");
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -24,11 +25,21 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+
+    const email = formData.email.trim();
+    if (!email || !formData.password) {
+      setError("Email and password are required.");
+      return;
+    }
 
     try {
       setLoading(true);
 
-      const res = await api.post("/auth/login", formData);
+      const res = await api.post("/auth/login", {
+        email,
+        password: formData.password,
+      });
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
@@ -36,9 +47,9 @@ const Login = () => {
       setUser(res.data.user);
 
       navigate("/");
-    } catch (error) {
-      console.log(error);
-      alert("Invalid credentials");
+    } catch (err) {
+      console.log(err);
+      setError(err.response?.data?.message || "Invalid credentials");
     } finally {
       setLoading(false);
     }
@@ -49,11 +60,21 @@ const Login = () => {
         <h1 className="text-3xl font-bold text-center mb-2">Welcome Back</h1>
 
         <p className="text-zinc-400 text-center mb-8">Login to CodeGuard AI</p>
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+          >
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <input
             type="email"
             name="email"
+            required
+            value={formData.email}
             placeholder="Email"
             className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3"
             onChange={handleChange}
@@ -62,6 +83,8 @@ const Login = () => {
           <input
             type="password"
             name="password"
+            required
+            value={formData.email}
             placeholder="Password"
             className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3"
             onChange={handleChange}

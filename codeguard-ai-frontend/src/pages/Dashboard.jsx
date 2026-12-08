@@ -13,6 +13,7 @@ import ReviewResults from "../components/ReviewResults";
 const Dashboard = () => {
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [review, setReview] = useState(null);
   const { user } = useContext(AuthContext);
   const [originalCode, setOriginalCode] = useState("");
@@ -56,6 +57,12 @@ const Dashboard = () => {
     }
   };
   const handleReview = async () => {
+    setError("");
+
+    if (!code.trim()) {
+      setError("Please enter or load some code to review.");
+      return;
+    }
     try {
       setLoading(true);
       setOriginalCode(code);
@@ -64,8 +71,12 @@ const Dashboard = () => {
 
       setReview(result.review.result);
       await loadStats();
-    } catch (error) {
-      console.log(error);
+    } catch (err) {
+      console.log(err);
+      setError(
+        err.response?.data?.message ||
+          "Failed to analyze code. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -106,9 +117,21 @@ const Dashboard = () => {
             defaultLanguage="javascript"
             theme="vs-dark"
             value={typeof code === "string" ? code : ""}
-            onChange={(v) => setCode(v || "")}
+            onChange={(v) => {
+              if (error) setError("");
+              setCode(v || "");
+            }}
           />
         </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+          >
+            {error}
+          </div>
+        )}
 
         <button
           onClick={handleReview}

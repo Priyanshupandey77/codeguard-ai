@@ -14,8 +14,10 @@ const Register = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
+    if (error) setError("");
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -24,11 +26,28 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    if (!name || !email || !formData.password) {
+      setError("Name, email, and password are required.");
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
 
     try {
       setLoading(true);
 
-      const res = await api.post("/auth/register", formData);
+      const res = await api.post("/auth/register", {
+        name,
+        email,
+        password: formData.password,
+      });
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
@@ -36,9 +55,9 @@ const Register = () => {
       setUser(res.data.user);
 
       navigate("/");
-    } catch (error) {
-      console.log(error);
-      alert("Registration failed");
+    } catch (err) {
+      console.log(err);
+      setError(err.response?.data?.message || "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -52,10 +71,21 @@ const Register = () => {
           Start reviewing code with AI
         </p>
 
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+          >
+            {error}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-5">
           <input
             type="text"
             name="name"
+            required
+            value={formData.name}
             placeholder="Full Name"
             className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 outline-none focus:border-blue-500"
             onChange={handleChange}
@@ -64,6 +94,8 @@ const Register = () => {
           <input
             type="email"
             name="email"
+            required
+            value={formData.email}
             placeholder="Email"
             className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 outline-none focus:border-blue-500"
             onChange={handleChange}
@@ -72,6 +104,9 @@ const Register = () => {
           <input
             type="password"
             name="password"
+            required
+            minLength={6}
+            value={formData.password}
             placeholder="Password"
             className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 outline-none focus:border-blue-500"
             onChange={handleChange}
