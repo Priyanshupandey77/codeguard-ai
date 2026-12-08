@@ -9,9 +9,14 @@ import { AuthContext } from "../context/AuthContext";
 import GithubPanel from "../components/GithubPanel";
 import StatsCard from "../components/StatsCard";
 import ReviewResults from "../components/ReviewResults";
+import {
+  LANGUAGE_OPTIONS,
+  detectLanguageFromPath,
+} from "../utils/language";
 
 const Dashboard = () => {
   const [code, setCode] = useState("");
+  const [language, setLanguage] = useState("javascript");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [review, setReview] = useState(null);
@@ -95,7 +100,13 @@ const Dashboard = () => {
 
         <StatsCard stats={stats} />
 
-        <GithubPanel setCode={setCode} setOriginalCode={setOriginalCode} />
+        <GithubPanel
+          setCode={setCode}
+          setOriginalCode={setOriginalCode}
+          onFileSelect={(filePath) =>
+            setLanguage(detectLanguageFromPath(filePath))
+          }
+        />
 
         <div className="flex items-center justify-between bg-zinc-900 border border-zinc-800 border-b-0 rounded-t-2xl px-4 py-3">
           <div className="flex items-center gap-3">
@@ -104,17 +115,28 @@ const Dashboard = () => {
             <span className="w-3 h-3 rounded-full bg-green-500"></span>
           </div>
 
-          <div className="text-sm text-zinc-400">JavaScript</div>
+          <select
+            aria-label="Editor language"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            className="bg-zinc-800 border border-zinc-700 rounded-lg px-2.5 py-1 text-sm text-zinc-200 focus:outline-none focus:border-blue-500"
+          >
+            {LANGUAGE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
 
           <div className="text-sm text-zinc-500">
             {typeof code === "string" ? code.split("\n").length : 0} Lines
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-b-2xl border border-zinc-800">
+        <div className="h-[250px] md:h-[400px] overflow-hidden rounded-b-2xl border border-zinc-800">
           <Editor
-            height={window.innerWidth < 768 ? "250px" : "400px"}
-            defaultLanguage="javascript"
+            height="100%"
+            language={language}
             theme="vs-dark"
             value={typeof code === "string" ? code : ""}
             onChange={(v) => {
@@ -191,6 +213,7 @@ const Dashboard = () => {
           review={review}
           originalCode={originalCode}
           onReplace={() => setCode(review?.refactoredCode || "")}
+          language={language}
         />
       </div>
     </DashboardLayout>

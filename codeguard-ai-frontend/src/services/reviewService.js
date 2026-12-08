@@ -1,17 +1,6 @@
 import api from "./api";
 
 export const reviewCode = async (code) => {
-  const token = localStorage.getItem("token");
-
-  const response = await api.post(
-    "/review",
-    { code },
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
+  const response = await api.post("/review", { code });
   return response.data;
 };

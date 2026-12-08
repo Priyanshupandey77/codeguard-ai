@@ -4,12 +4,11 @@ const CodeComparison = ({
   originalCode,
   refactoredCode,
   onReplace,
+  language = "javascript",
 }) => {
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(
-        refactoredCode
-      );
+      await navigator.clipboard.writeText(refactoredCode);
     } catch (error) {
       console.log(error);
     }
@@ -18,9 +17,7 @@ const CodeComparison = ({
   return (
     <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 mt-8">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold">
-          Before vs After
-        </h2>
+        <h2 className="text-2xl font-bold">Before vs After</h2>
 
         <span
           className="
@@ -40,14 +37,12 @@ const CodeComparison = ({
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Original */}
         <div>
-          <h3 className="font-semibold text-zinc-400 mb-3">
-            Original Code
-          </h3>
+          <h3 className="font-semibold text-zinc-400 mb-3">Original Code</h3>
 
           <div className="border border-zinc-800 rounded-xl overflow-hidden">
             <Editor
               height="350px"
-              defaultLanguage="javascript"
+              language={language}
               theme="vs-dark"
               value={originalCode}
               options={{
@@ -64,14 +59,12 @@ const CodeComparison = ({
 
         {/* Refactored */}
         <div>
-          <h3 className="font-semibold text-green-400 mb-3">
-            Refactored Code
-          </h3>
+          <h3 className="font-semibold text-green-400 mb-3">Refactored Code</h3>
 
           <div className="border border-green-500/20 rounded-xl overflow-hidden">
             <Editor
               height="350px"
-              defaultLanguage="javascript"
+              language={language}
               theme="vs-dark"
               value={refactoredCode}
               options={{

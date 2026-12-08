@@ -1,8 +1,42 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, History, LogOut, Menu, X } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
-import { useContext } from "react";
-import { useState } from "react";
+import { useContext, useState } from "react";
+
+
+const NAV_ITEMS = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/history", label: "History", icon: History },
+];
+
+const SidebarNav = ({ currentPath, onNavigate, onLogout }) => (
+  <nav className="space-y-2">
+    {NAV_ITEMS.map((item) => {
+      const Icon = item.icon;
+      return (
+        <Link
+          key={item.to}
+          to={item.to}
+          onClick={onNavigate}
+          className={`flex items-center gap-3 p-3 rounded-xl ${
+            currentPath === item.to ? "bg-zinc-800" : "hover:bg-zinc-900"
+          }`}
+        >
+          <Icon size={18} />
+          {item.label}
+        </Link>
+      );
+    })}
+
+    <button
+      onClick={onLogout}
+      className="flex items-center gap-3 p-3 rounded-xl hover:bg-zinc-900 w-full text-left"
+    >
+      <LogOut size={18} />
+      Logout
+    </button>
+  </nav>
+);
 
 const DashboardLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -70,41 +104,11 @@ const DashboardLayout = ({ children }) => {
                 <X size={22} />
               </button>
             </div>
-            <nav className="space-y-2">
-              <Link
-                to="/"
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 p-3 rounded-xl ${
-                  location.pathname === "/"
-                    ? "bg-zinc-800"
-                    : "hover:bg-zinc-900"
-                }`}
-              >
-                <LayoutDashboard size={18} />
-                Dashboard
-              </Link>
-
-              <Link
-                to="/history"
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 p-3 rounded-xl ${
-                  location.pathname === "/history"
-                    ? "bg-zinc-800"
-                    : "hover:bg-zinc-900"
-                }`}
-              >
-                <History size={18} />
-                History
-              </Link>
-
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-3 p-3 rounded-xl hover:bg-zinc-900 w-full text-left"
-              >
-                <LogOut size={18} />
-                Logout
-              </button>
-            </nav>
+            <SidebarNav
+              currentPath={location.pathname}
+              onNavigate={() => setSidebarOpen(false)}
+              onLogout={handleLogout}
+            />
           </aside>
         </div>
       )}
@@ -121,37 +125,11 @@ const DashboardLayout = ({ children }) => {
     p-4
   "
         >
-          <nav className="space-y-2">
-            <Link
-              to="/"
-              className={`flex items-center gap-3 p-3 rounded-xl ${
-                location.pathname === "/" ? "bg-zinc-800" : "hover:bg-zinc-900"
-              }`}
-            >
-              <LayoutDashboard size={18} />
-              Dashboard
-            </Link>
-
-            <Link
-              to="/history"
-              className={`flex items-center gap-3 p-3 rounded-xl ${
-                location.pathname === "/history"
-                  ? "bg-zinc-800"
-                  : "hover:bg-zinc-900"
-              }`}
-            >
-              <History size={18} />
-              History
-            </Link>
-
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-3 p-3 rounded-xl hover:bg-zinc-900 w-full text-left"
-            >
-              <LogOut size={18} />
-              Logout
-            </button>
-          </nav>
+        
+          <SidebarNav
+              currentPath={location.pathname}
+              onLogout={handleLogout}
+            />
         </aside>
         {/* Content */}
         <main className="flex-1 p-4 md:p-8">{children}</main>
